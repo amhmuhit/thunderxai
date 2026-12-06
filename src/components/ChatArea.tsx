@@ -85,13 +85,11 @@ export default function ChatArea({
     requestAnimationFrame(pin);
   }, []);
 
-  // Scroll cleanly when switching chats
   useEffect(() => {
     scrollToBottom(true);
     setShowJump(false);
   }, [chat?.id, scrollToBottom]);
 
-  // Keep pinned to bottom during streaming if user hasn't scrolled up
   const lastMsg = chat?.messages[chat.messages.length - 1];
   useEffect(() => {
     if (isNearBottom()) {
@@ -99,7 +97,6 @@ export default function ChatArea({
     }
   }, [chat?.messages.length, lastMsg?.text, lastMsg?.thinking, isNearBottom, scrollToBottom]);
 
-  // Re-pin when mobile virtual keyboard resizes viewport
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
@@ -112,7 +109,6 @@ export default function ChatArea({
     return () => vv.removeEventListener("resize", onResize);
   }, [isNearBottom, scrollToBottom]);
 
-  // In-chat search hit counting & jump
   useEffect(() => {
     const container = innerRef.current;
     if (!container || !chatSearchQuery.trim()) {
@@ -129,7 +125,6 @@ export default function ChatArea({
     }
   }, [chatSearchQuery, activeSearchHit, chat?.messages, onSearchHitsCount]);
 
-  // Delegated click handler for markdown copy-code, image-download, and lightbox
   const handleContainerClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement;
@@ -231,7 +226,6 @@ export default function ChatArea({
       }}
       className="relative flex-1 overflow-y-auto px-3.5 pb-4 pt-5 sm:px-6"
     >
-      {/* Drag & Drop Glass Overlay */}
       {dragOver && (
         <div className="liquid-glass pointer-events-none fixed inset-0 z-50 grid place-items-center">
           <div className="flex flex-col items-center gap-3 rounded-3xl border border-[var(--accent)] bg-[var(--bg-elevated)] px-8 py-6 shadow-2xl">
@@ -249,7 +243,6 @@ export default function ChatArea({
         className="mx-auto flex w-full flex-col gap-4"
       >
         {!chat || chat.messages.length === 0 ? (
-          /* Empty Welcome Hero */
           <div className="liquid-glass mx-auto my-8 flex w-full max-w-2xl flex-col items-center rounded-[28px] px-6 py-10 text-center">
             <div className="mb-4 h-16 w-16 overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-md">
               <img
@@ -281,7 +274,6 @@ export default function ChatArea({
           </div>
         ) : (
           <>
-            {/* Pinned Messages */}
             {pinnedMessages.map((m) => (
               <MessageBubble
                 key={`pin-${m.id}`}
@@ -304,7 +296,6 @@ export default function ChatArea({
               />
             ))}
 
-            {/* Chronological Messages with Day Separators */}
             {regularMessages.map((m, idx) => {
               const curDay = new Date(m.ts || chat.createdAt).toDateString();
               const prevDay =
@@ -329,3 +320,41 @@ export default function ChatArea({
                     message={m}
                     isStreamingThis={isStreaming && m.id === streamingMessageId}
                     isAnyStreaming={isStreaming}
+                    searchQuery={chatSearchQuery}
+                    onRegenerate={onRegenerate}
+                    onSwitchToModaAndRetry={onSwitchToModaAndRetry}
+                    onEditUser={() => onEditUserMsg(m.id)}
+                    onDelete={() => onDeleteMsg(m.id)}
+                    onExport={() => onExportMsg(m.id)}
+                    onTogglePin={() => onTogglePin(m.id)}
+                    onReact={(val) => onReactMsg(m.id, val)}
+                    onEditAi={(txt) => onEditAiMsg(m.id, txt)}
+                    onSpeak={() => onSpeakMsg(m.id)}
+                    onQuickAction={(prompt, ref) => onAiQuickAction(prompt, m.id, ref)}
+                    onOpenLightbox={onOpenLightbox}
+                    onToast={onToast}
+                  />
+                </React.Fragment>
+              );
+            })}
+
+            <div className="pb-1 pt-3 text-center text-[11px] font-medium text-[var(--text-muted)]">
+              {chat.messages.length} messages · {totalWords.toLocaleString()} words
+            </div>
+          </>
+        )}
+      </div>
+
+      {showJump && (
+        <button
+          type="button"
+          onClick={() => scrollToBottom(true)}
+          aria-label="Scroll to latest message"
+          className="liquid-glass fixed bottom-28 right-5 z-30 grid h-10 w-10 place-items-center rounded-full text-[var(--text-primary)] transition-transform hover:scale-105 active:scale-95"
+        >
+          <ArrowDown className="h-4 w-4" />
+        </button>
+      )}
+    </section>
+  );
+}
