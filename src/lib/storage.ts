@@ -1,5 +1,5 @@
 import { DEFAULT_SYS } from "./models";
-import type { AppSettings, ChatSession } from "./types";
+import type { AppSettings, ChatSession, ThemeMode } from "./types";
 
 const LS_CHATS = "avetaar_ai_chats_v1";
 const LS_SETT = "avetaar_ai_settings_v1";
@@ -76,13 +76,13 @@ export function saveChats(chats: ChatSession[]): string | null {
 
 export function loadSettings(): AppSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
-  const raw = safeJsonParse<Partial<AppSettings> & { theme?: string }>(
+  const raw = safeJsonParse<Omit<Partial<AppSettings>, "theme"> & { theme?: string }>(
     localStorage.getItem(LS_SETT),
     {}
   );
 
   // Migrate legacy themes cleanly to Apple Clean White ("light") or Deep Black AMOLED ("amoled")
-  let theme: "light" | "amoled" = "amoled";
+  let theme: ThemeMode = "amoled";
   if (raw.theme === "light" || raw.theme === "greenapple-light") {
     theme = "light";
   }
